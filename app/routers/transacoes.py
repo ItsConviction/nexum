@@ -601,6 +601,11 @@ def atualizar_em_massa(dados: dict, db: Session = Depends(get_db)):
             t.categoria_id = nova_cat
             t.categoria_origem = "manual"
             mudou = True
+        # Mesmo invariante do PATCH individual: categoria REAL desfaz a marcação
+        # de movimentação interna (movimentacao ⟹ categoria_id NULL).
+        if aplicar_categoria and nova_cat and t.movimentacao:
+            t.movimentacao = None
+            mudou = True
         if aplicar_atribuicao and t.atribuicao_id != nova_atr:
             t.atribuicao_id = nova_atr
             t.atribuicao_origem = "manual"
